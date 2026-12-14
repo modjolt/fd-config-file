@@ -1,10 +1,20 @@
-# fd: read arguments from a file (opt-in)
+# fd: a config file that stays out of the way until you ask
 
-> **Official ModJolt catalog mod.** Pending catalog listing.
+fd has no config file. [Forty people asked for one](https://github.com/sharkdp/fd/issues/362). The maintainers closed the request because a file fd always read would also change fd inside scripts that inherit the environment.
 
-In [fd](https://github.com/sharkdp/fd) **v10.5.2**, if `FD_CONFIG_PATH` names a file, fd reads extra arguments from it, one argument per line. `#` starts a comment, blank lines are skipped, and a line with a second argument is an error. Arguments from the file are inserted after the program name, so the command line wins. `--no-config` skips the file. If `FD_CONFIG_PATH` is unset or empty, fd is unchanged.
+This mod does not do that. In [fd](https://github.com/sharkdp/fd) **v10.5.2**, fd is unchanged until you set `FD_CONFIG_PATH` to a file. That file is one argument per line. `#` starts a comment, blank lines are skipped, and a line with a second argument is an error. The command line wins. `--no-config` skips the file. A script that should not see the file passes `--no-config`.
 
-This is opt-in on purpose. A script that inherits `FD_CONFIG_PATH` will use the file; pass `--no-config` when it should not. fd's maintainers closed the upstream request for a default config file for that reason. This mod does not change fd unless the variable is set.
+```text
+# ~/.config/fd/config
+--hidden
+--follow
+```
+
+```text
+FD_CONFIG_PATH=~/.config/fd/config fd
+```
+
+With `--hidden` in that file, fd lists `visible.txt` and `.secret.txt`. With `--no-config`, or with `FD_CONFIG_PATH` unset, `.secret.txt` stays hidden. A missing file exits 1 and names the variable. The transcript is in [config-file/DEMO.txt](config-file/DEMO.txt).
 
 ## Where it works
 
@@ -30,7 +40,7 @@ This link is pinned to commit `0d329d16b89a003c6cc9065f20d5a593281bf5ea`. This p
 
 Reads only the file named by `FD_CONFIG_PATH`. Does not look in the home directory, does not load a default path, and does not follow a second file. Not a copy of the closed upstream pull request. Answers [sharkdp/fd#362](https://github.com/sharkdp/fd/issues/362) for people who want the opt-in.
 
-Checked on fd v10.5.2 (`b2a287b3993768e0ec52f0852916917f23fb2a38`) with ModJolt 0.4.0-rc.3. fd's own test suite was not run (`modjolt test` can run it). The checks do not use Node. The ModJolt command that recorded the result happened to run on Node 25.1.0 because that is the `node` on the machine's PATH. Node 25 is not a ModJolt runtime.
+Checked on fd v10.5.2 (`b2a287b3993768e0ec52f0852916917f23fb2a38`) with ModJolt 0.4.0-rc.3. The checks run the fd binary. fd's own test suite was not run. Linux was not run.
 
 **[What it changes, its checks and evidence →](config-file/README.md)**
 
