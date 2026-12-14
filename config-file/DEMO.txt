@@ -1,0 +1,20 @@
+Direct run of the fd binary after `modjolt save` reported VERIFIED.
+Mac, Apple silicon, fd v10.5.2, 2026-12-14.
+Tree: visible.txt and .secret.txt. Config file contents: a comment line, then `--hidden`.
+
+FD_CONFIG_PATH set:
+.secret.txt
+visible.txt
+
+FD_CONFIG_PATH set, and `--no-config` on the command line:
+visible.txt
+
+FD_CONFIG_PATH unset:
+visible.txt
+
+Config file contains `--hidden`, command line adds `--no-hidden`:
+visible.txt
+
+Missing file: exit 1, message starts with `[fd error]: could not read FD_CONFIG_PATH` and ends with `No such file or directory (os error 2)`.
+
+`fd --help` includes `--no-config` / `Ignore $FD_CONFIG_PATH`.

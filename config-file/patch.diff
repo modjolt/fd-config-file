@@ -1,0 +1,87 @@
+diff --git a/src/cli.rs b/src/cli.rs
+index 4cae4ef4fcd0e5a62eb0b5765dd72268d7577504..79ef0b2c2a6b413df1db3dc082ed637804e1d01b 100644
+--- a/src/cli.rs
++++ b/src/cli.rs
+@@ -37,6 +37,12 @@ use crate::filter::SizeFilter;
+             "max_results", "quiet", "max_one_result"])),
+ )]
+ pub struct Opts {
++    /// Ignore `$FD_CONFIG_PATH`. With no config file, fd's results do not
++    /// depend on the environment.
++    #[arg(long, help = "Ignore $FD_CONFIG_PATH")]
++    #[allow(dead_code)]
++    pub no_config: bool,
++
+     /// Include hidden directories and files in the search results (default:
+     /// hidden files and directories are skipped). Files and directories are
+     /// considered to be hidden if their name starts with a `.` sign (dot).
+diff --git a/src/main.rs b/src/main.rs
+index 8c59e797f0fef86b35bb79c35b87bb6e318d2d7c..9bbedcd6f75d54e17a0fa0d31e7cc4d6a6c5e292 100644
+--- a/src/main.rs
++++ b/src/main.rs
+@@ -19,6 +19,8 @@ mod sanitize;
+ mod walk;
+ 
+ use std::env;
++use std::ffi::OsString;
++use std::fs;
+ use std::io::IsTerminal;
+ use std::path::Path;
+ use std::sync::Arc;
+@@ -65,6 +67,47 @@ ow=0:or=0;38;5;16;48;5;203:no=0:ex=1;38;5;203:cd=0;38;5;203;48;5;236:mi=0;38;5;1
+ 38;5;185:*.jpg=0;38;5;208:*.mir=0;38;5;48:*.sxi=0;38;5;186:*.bz2=4;38;5;203:*.odt=0;38;5;186:*.mov=0;38;5;208:*.toc=0;38;5;243:*.bat=1;38;5;203:*.asa=0;38;5;48:*.awk=0;38;5;48:*.sbt=0;38;5;48:*.vcd=4;38;5;203:*.kts=0;38;5;48:*.arj=4;38;5;203:*.blg=0;38;5;243:*.c++=0;38;5;48:*.odp=0;38;5;186:*.bbl=0;38;5;243:*.idx=0;38;5;243:*.com=1;38;5;203:*.mp3=0;38;5;208:*.avi=0;38;5;208:*.def=0;38;5;48:*.cgi=0;38;5;48:*.zip=4;38;5;203:*.ttf=0;38;5;208:*.ppt=0;38;5;186:*.tml=0;38;5;149:*.fsx=0;38;5;48:*.h++=0;38;5;48:*.rtf=0;38;5;186:*.inl=0;38;5;48:*.yaml=0;38;5;149:*.html=0;38;5;185:*.mpeg=0;38;5;208:*.java=0;38;5;48:*.hgrc=0;38;5;149:*.orig=0;38;5;243:*.conf=0;38;5;149:*.dart=0;38;5;48:*.psm1=0;38;5;48:*.rlib=0;38;5;243:*.fish=0;38;5;48:*.bash=0;38;5;48:*.make=0;38;5;149:*.docx=0;38;5;186:*.json=0;38;5;149:*.psd1=0;38;5;48:*.lisp=0;38;5;48:*.tbz2=4;38;5;203:*.diff=0;38;5;48:*.epub=0;38;5;186:*.xlsx=0;38;5;186:*.pptx=0;38;5;186:*.toml=0;38;5;149:*.h264=0;38;5;208:*.purs=0;38;5;48:*.flac=0;38;5;208:*.tiff=0;38;5;208:*.jpeg=0;38;5;208:*.lock=0;38;5;243:*.less=0;38;5;48:*.dyn_o=0;38;5;243:*.scala=0;38;5;48:*.mdown=0;38;5;185:*.shtml=0;38;5;185:*.class=0;38;5;243:*.cache=0;38;5;243:*.cmake=0;38;5;149:*passwd=0;38;5;149:*.swift=0;38;5;48:*shadow=0;38;5;149:*.xhtml=0;38;5;185:*.patch=0;38;5;48:*.cabal=0;38;5;48:*README=0;38;5;16;48;5;186:*.toast=4;38;5;203:*.ipynb=0;38;5;48:*COPYING=0;38;5;249:*.gradle=0;38;5;48:*.matlab=0;38;5;48:*.config=0;38;5;149:*LICENSE=0;38;5;249:*.dyn_hi=0;38;5;243:*.flake8=0;38;5;149:*.groovy=0;38;5;48:*INSTALL=0;38;5;16;48;5;186:*TODO.md=1:*.ignore=0;38;5;149:*Doxyfile=0;38;5;149:*TODO.txt=1:*setup.py=0;38;5;149:*Makefile=0;38;5;149:*.gemspec=0;38;5;149:*.desktop=0;38;5;149:*.rgignore=0;38;5;149:*.markdown=0;38;5;185:*COPYRIGHT=0;38;5;249:*configure=0;38;5;149:*.DS_Store=0;38;5;243:*.kdevelop=0;38;5;149:*.fdignore=0;38;5;149:*README.md=0;38;5;16;48;5;186:*.cmake.in=0;38;5;149:*SConscript=0;38;5;149:*CODEOWNERS=0;38;5;149:*.localized=0;38;5;243:*.gitignore=0;38;5;149:*Dockerfile=0;38;5;149:*.gitconfig=0;38;5;149:*INSTALL.md=0;38;5;16;48;5;186:*README.txt=0;38;5;16;48;5;186:*SConstruct=0;38;5;149:*.scons_opt=0;38;5;243:*.travis.yml=0;38;5;186:*.gitmodules=0;38;5;149:*.synctex.gz=0;38;5;243:*LICENSE-MIT=0;38;5;249:*MANIFEST.in=0;38;5;149:*Makefile.in=0;38;5;243:*Makefile.am=0;38;5;149:*INSTALL.txt=0;38;5;16;48;5;186:*configure.ac=0;38;5;149:*.applescript=0;38;5;48:*appveyor.yml=0;38;5;186:*.fdb_latexmk=0;38;5;243:*CONTRIBUTORS=0;38;5;16;48;5;186:*.clang-format=0;38;5;149:*LICENSE-APACHE=0;38;5;249:*CMakeLists.txt=0;38;5;149:*CMakeCache.txt=0;38;5;243:*.gitattributes=0;38;5;149:*CONTRIBUTORS.md=0;38;5;16;48;5;186:*.sconsign.dblite=0;38;5;243:*requirements.txt=0;38;5;149:*CONTRIBUTORS.txt=0;38;5;16;48;5;186:*package-lock.json=0;38;5;243:*.CFUserTextEncoding=0;38;5;243
+ ";
+ 
++/// Arguments fd will parse. When `FD_CONFIG_PATH` is set and `--no-config` is
++/// absent, arguments from that file are inserted before the command-line ones,
++/// so the command line wins. Unset or empty, fd behaves as it does without a
++/// config file. One argument per line; blank lines and `#` comments are skipped.
++fn args_with_config() -> Result<Vec<OsString>> {
++    let mut args: Vec<OsString> = env::args_os().collect();
++    let skip = args.iter().any(|arg| arg == "--no-config");
++    if skip {
++        return Ok(args);
++    }
++    let Some(path) = env::var_os("FD_CONFIG_PATH") else {
++        return Ok(args);
++    };
++    if path.is_empty() {
++        return Ok(args);
++    }
++    let text = fs::read_to_string(&path).with_context(|| {
++        format!(
++            "could not read FD_CONFIG_PATH {}",
++            Path::new(&path).display()
++        )
++    })?;
++    let mut from_file = Vec::new();
++    for (index, line) in text.lines().enumerate() {
++        let line = line.trim();
++        if line.is_empty() || line.starts_with('#') {
++            continue;
++        }
++        if line.split_whitespace().nth(1).is_some() {
++            bail!(
++                "FD_CONFIG_PATH {}:{}: put one argument per line",
++                Path::new(&path).display(),
++                index + 1
++            );
++        }
++        from_file.push(OsString::from(line));
++    }
++    args.splice(1..1, from_file);
++    Ok(args)
++}
++
+ fn main() {
+     let result = run();
+     match result {
+@@ -81,7 +124,7 @@ fn main() {
+ }
+ 
+ fn run() -> Result<ExitCode> {
+-    let mut opts = Opts::parse();
++    let mut opts = Opts::parse_from(args_with_config()?);
+ 
+     #[cfg(feature = "completions")]
+     if let Some(shell) = opts.gen_completions()? {

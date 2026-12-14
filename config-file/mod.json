@@ -1,0 +1,63 @@
+{
+  "apexMod": 2,
+  "minEngine": "0.1.0",
+  "madeWith": "0.4.0-rc.3",
+  "id": "config-file",
+  "title": "Read extra fd arguments from the file named by FD_CONFIG_PATH, one argument…",
+  "author": "Amit Spitzer",
+  "app": "sharkdp/fd",
+  "upstream": "https://github.com/sharkdp/fd.git",
+  "base": {
+    "ref": "v10.5.2",
+    "sha": "b2a287b3993768e0ec52f0852916917f23fb2a38"
+  },
+  "requires": [],
+  "checks": [
+    {
+      "name": "hidden-from-config",
+      "run": "sh \"$MODJOLT_CHECKS/hidden-from-config.sh\""
+    },
+    {
+      "name": "no-config-flag",
+      "run": "sh \"$MODJOLT_CHECKS/no-config-flag.sh\""
+    },
+    {
+      "name": "stock-unchanged",
+      "run": "sh \"$MODJOLT_CHECKS/stock-unchanged.sh\""
+    }
+  ],
+  "files": [
+    "src/cli.rs",
+    "src/main.rs"
+  ],
+  "guards": [
+    "stock-unchanged"
+  ],
+  "evidence": {
+    "state": "verified",
+    "proven": [
+      "hidden-from-config",
+      "no-config-flag"
+    ],
+    "guards": [
+      "stock-unchanged"
+    ],
+    "on": {
+      "version": "v10.5.2",
+      "commit": "b2a287b3993768e0ec52f0852916917f23fb2a38",
+      "os": "darwin-arm64",
+      "node": "25.1.0",
+      "date": "2026-12-14"
+    }
+  },
+  "setup": {
+    "install": "cargo fetch",
+    "build": "cargo build --release --offline --locked --target-dir \"$MODJOLT_BUILD/target\"",
+    "test": "cargo test --release --offline --locked --target-dir \"$MODJOLT_BUILD/target\"",
+    "hints": [
+      "checks should run the built program: \"$MODJOLT_BUILD/target/release/fd\""
+    ],
+    "run": "{copy}/.apex/build/target/release/fd"
+  },
+  "hash": "4a8e0b963892b867492fedec61825a7d4d98366455cf0cce3aba0fe0d2c7deb0"
+}
