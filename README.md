@@ -17,7 +17,14 @@ ModJolt 0.4.0-rc.3, adding this mod as someone else's code:
 
 Build: fd is Rust. `modjolt install` fetches crates first. The release build is offline only after that fetch. No browser.
 
-The copy-paste request for a recipient is added once this repository has a pinned commit. Nothing here runs until that recipient approves it in their own terminal.
+Paste this into Claude Code on your Mac (on Linux this mod is not yet verified):
+
+```text
+Give me sharkdp/fd with this exact mod: https://github.com/modjolt/fd-config-file/tree/0d329d16b89a003c6cc9065f20d5a593281bf5ea/config-file and nothing else. If ModJolt is not installed, get it only from its official release https://github.com/modjolt/modjolt/releases/tag/v0.4.0-rc.3 and, before installing, verify the release and asset attestations with gh and check that the archive's SHA-256 is 0157dd5af28eb511f6777d3ef3fb35b0e6e86d9928a8ddb3c059999b18410053. Use a fresh copy of fd v10.5.2. Show me what the mod changes and stop for my own approval before any third-party code runs. Stop if any verification fails.
+```
+
+This link is pinned to commit `0d329d16b89a003c6cc9065f20d5a593281bf5ea`. This page can change; the pinned files cannot. Nothing of the mod runs until you approve it in your own terminal.
+
 
 ## What it does and doesn't do
 
