@@ -2,6 +2,8 @@
 
 fd has no config file. [Forty people asked for one](https://github.com/sharkdp/fd/issues/362). The maintainers closed the request because a file fd always read would also change fd inside scripts that inherit the environment.
 
+**Asked for in** [fd #362](https://github.com/sharkdp/fd/issues/362).
+
 ## Evidence
 
 This mod does not do that. In [fd](https://github.com/sharkdp/fd) **v10.5.2**, fd is unchanged until you set `FD_CONFIG_PATH` to a file. That file is one argument per line. `#` starts a comment, blank lines are skipped, and a line with a second argument is an error. The command line wins. `--no-config` skips the file. A script that should not see the file passes `--no-config`.
